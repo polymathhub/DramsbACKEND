@@ -1,0 +1,32 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build and test when backend source is present
+        shell: bash
+        run: |
+          if [[ -s src/main.ts && -s prisma/schema.prisma ]]; then
+            npx prisma validate
+            npx prisma generate
+            npm run build
+            npm test -- --passWithNoTests
+          else
+            echo "::notice::Backend source is still placeholder-only; build and tests are deferred."
+          fi

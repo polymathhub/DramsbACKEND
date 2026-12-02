@@ -1,1 +1,10 @@
-# CD is deferred until the backend source and hosting provider are confirmed.
+name: CD (deferred)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deferred:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deployment is deferred until backend code and a hosting provider are selected."
